@@ -7,98 +7,29 @@
 
 <style>
 :root{
-  --bg:#f3f4f6;
-  --card:#ffffff;
-  --text:#111827;
-  --muted:#6b7280;
-  --primary:#2563eb;
-  --danger:#dc2626;
-  --radius:16px;
+  --bg:#f3f4f6;--card:#fff;--text:#111827;--muted:#6b7280;
+  --primary:#2563eb;--danger:#dc2626;--radius:16px;
 }
 body.dark{
-  --bg:#0f172a;
-  --card:#111827;
-  --text:#e5e7eb;
-  --muted:#9ca3af;
-  --primary:#3b82f6;
+  --bg:#0f172a;--card:#111827;--text:#e5e7eb;
+  --muted:#9ca3af;--primary:#3b82f6;
 }
 *{box-sizing:border-box;font-family:system-ui}
 body{margin:0;background:var(--bg);color:var(--text)}
-
-header{
-  padding:16px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-h1{margin:0;font-size:20px}
-
-button{
-  border:none;
-  border-radius:12px;
-  padding:8px 14px;
-  background:var(--primary);
-  color:white;
-  font-weight:600;
-  cursor:pointer;
-}
-button.secondary{background:#9ca3af;color:black}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center}
+button{border:none;border-radius:12px;padding:8px 14px;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+button.secondary{background:#9ca3af;color:#000}
 button.danger{background:var(--danger)}
-
 main{max-width:900px;margin:auto;padding:16px}
-
-.card{
-  background:var(--card);
-  border-radius:var(--radius);
-  padding:16px;
-  margin-bottom:16px;
-  box-shadow:0 10px 25px rgba(0,0,0,.08);
-}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
 .global{text-align:center;font-size:22px;font-weight:800}
-
-.subject-header{
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:8px;
-}
-.subpart{
-  padding:10px;
-  border-radius:12px;
-  background:rgba(0,0,0,.05);
-  margin-bottom:8px;
-}
+.subject-header{display:flex;justify-content:space-between;align-items:center}
+.subpart{padding:10px;border-radius:12px;background:rgba(0,0,0,.05);margin-bottom:8px}
 body.dark .subpart{background:rgba(255,255,255,.06)}
-
-.note{
-  display:flex;
-  justify-content:space-between;
-  font-size:14px;
-  margin-top:4px;
-}
-
-dialog{
-  border:none;
-  border-radius:16px;
-  padding:20px;
-  width:90%;
-  max-width:420px;
-}
+.note{display:flex;justify-content:space-between;font-size:14px;margin-top:4px}
+dialog{border:none;border-radius:16px;padding:20px;width:90%;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.4)}
-
-input,select{
-  width:100%;
-  padding:10px;
-  margin-bottom:10px;
-  border-radius:10px;
-  border:1px solid #ccc;
-}
-
-footer{
-  text-align:center;
-  font-size:12px;
-  color:var(--muted);
-  padding:20px;
-}
+input{width:100%;padding:10px;margin-bottom:10px;border-radius:10px;border:1px solid #ccc}
 </style>
 </head>
 
@@ -107,100 +38,63 @@ footer{
 <header>
   <h1>📊 Calculateur de moyenne</h1>
   <div style="display:flex;gap:8px">
-    <button class="secondary" onclick="openHelp()">❓ Aide</button>
-    <button class="danger" onclick="resetApp()">♻ Réinitialiser</button>
+    <button onclick="addSubject()">➕ Matière</button>
+    <button class="danger" onclick="resetApp()">♻</button>
     <button onclick="toggleDark()">🌙</button>
   </div>
 </header>
 
 <main>
-  <div class="card" id="homeCard" style="display:none">
-    <h2>Bienvenue 👋</h2>
-    <p>Ajoute tes notes, calcule automatiquement tes moyennes et garde tout sauvegardé sur ton appareil.</p>
-    <button onclick="startApp()">Commencer</button>
-  </div>
-
-  <div id="appContent" style="display:none">
-    <div class="card global" id="globalAverage">Moyenne générale : --</div>
-    <div id="subjects"></div>
-    <div class="card">
-      <button onclick="exportData()">Exporter</button>
-      <button class="secondary" onclick="importData()">Importer</button>
-    </div>
-  </div>
+  <div class="card global" id="globalAverage">Moyenne générale : --</div>
+  <div id="subjects"></div>
 </main>
 
 <dialog id="noteDialog">
   <h3>Ajouter une note</h3>
-  <input id="noteValue" type="number" min="0" max="20" placeholder="Note /20">
-  <input id="noteCoef" type="number" min="0" step="0.1" placeholder="Coefficient (1 par défaut)">
+  <input id="noteValue" type="number" placeholder="Note obtenue">
+  <input id="noteMax" type="number" placeholder="Note maximale">
+  <input id="noteCoef" type="number" placeholder="Coefficient (1)" step="0.1">
   <button onclick="confirmNote()">Ajouter</button>
-  <button class="secondary" onclick="noteDialog.close()">Annuler</button>
 </dialog>
-
-<dialog id="setupDialog">
-  <h3>Configuration</h3>
-  <label>Choisis ta LV2 :</label>
-  <select id="lv2Select">
-    <option>Italien</option>
-    <option>Espagnol</option>
-    <option>Allemand</option>
-  </select>
-  <label style="display:flex;gap:8px;align-items:center">
-    <input type="checkbox" id="latinCheck"> J'ai Latin
-  </label>
-  <button onclick="confirmSetup()">Valider</button>
-</dialog>
-
-<dialog id="helpDialog">
-  <h3>❓ Aide</h3>
-  <p>➕ Ajoute des notes par matière</p>
-  <p>📊 Moyennes calculées automatiquement</p>
-  <p>💾 Sauvegarde automatique</p>
-  <button onclick="helpDialog.close()">Fermer</button>
-</dialog>
-
-<footer>Calculateur de moyenne scolaire – hors ligne</footer>
 
 <script>
 let current=null;
-const subparts=['Connaissance','CO','CE','EO','EE'];
-let data=JSON.parse(localStorage.getItem('calc-moyenne'));
+let data=JSON.parse(localStorage.getItem('calc-moyenne')) || {
+  subjects:[
+    {name:"Mathématiques",parts:{main:[]}}
+  ]
+};
 
-function startApp(){
-  homeCard.style.display='none';
-  appContent.style.display='block';
-  if(!data) setupDialog.showModal();
-}
+function save(){localStorage.setItem('calc-moyenne',JSON.stringify(data))}
+function toggleDark(){document.body.classList.toggle('dark')}
 
 function resetApp(){
-  if(confirm("Supprimer toutes les données ?")){
+  if(confirm("Tout supprimer ?")){
     localStorage.removeItem('calc-moyenne');
     location.reload();
   }
 }
 
-function openHelp(){helpDialog.showModal()}
-function toggleDark(){document.body.classList.toggle('dark')}
-
-function confirmSetup(){
-  const lv2=lv2Select.value;
-  const latin=latinCheck.checked;
-
-  data={subjects:[
-    'Mathématiques','Français','EPS','Histoire-Géographie',
-    'Physique-Chimie','SVT','Technologie','Arts Plastiques','Musique'
-  ].map(n=>({name:n,type:'normal',parts:{main:[]}}))};
-
-  data.subjects.push({name:'Anglais',type:'langue',parts:Object.fromEntries(subparts.map(p=>[p,[]]))});
-  data.subjects.push({name:lv2,type:'langue',parts:Object.fromEntries(subparts.map(p=>[p,[]]))});
-  if(latin) data.subjects.push({name:'Latin',type:'normal',parts:{main:[]}});
-
-  setupDialog.close();
+function addSubject(){
+  const name=prompt("Nom de la matière ?");
+  if(!name) return;
+  data.subjects.push({name,parts:{main:[]}});
   render();
 }
 
-function save(){localStorage.setItem('calc-moyenne',JSON.stringify(data))}
+function addSubpart(si){
+  const name=prompt("Nom de la sous-matière ?");
+  if(!name) return;
+  data.subjects[si].parts[name]=[];
+  render();
+}
+
+function removeSubject(i){
+  if(confirm("Supprimer la matière ?")){
+    data.subjects.splice(i,1);
+    render();
+  }
+}
 
 function avg(arr){
   let s=0,c=0;
@@ -213,35 +107,30 @@ function render(){
   let gsum=0,gcount=0;
 
   data.subjects.forEach((s,si)=>{
-    let subjectAvg=null;
+    let avgs=[];
     let html='';
-
-    if(s.type==='langue'){
-      let avgs=[];
-      for(const p in s.parts){
-        const a=avg(s.parts[p]);
-        if(a!==null) avgs.push(a);
-        html+=`<div class="subpart"><strong>${p}</strong>`;
-        s.parts[p].forEach((n,i)=>html+=
-          `<div class="note">${n.v}/20 (coef ${n.c}) <span onclick="removeNote(${si},'${p}',${i})">🗑</span></div>`);
-        html+=`<button onclick="openNote(${si},'${p}')">+ Note</button>`;
-        if(a!==null) html+=`<div>Moyenne : ${a.toFixed(2)}</div>`;
-        html+='</div>';
-      }
-      if(avgs.length) subjectAvg=avgs.reduce((a,b)=>a+b)/avgs.length;
-    }else{
-      subjectAvg=avg(s.parts.main);
-      s.parts.main.forEach((n,i)=>html+=
-        `<div class="note">${n.v}/20 (coef ${n.c}) <span onclick="removeNote(${si},'main',${i})">🗑</span></div>`);
-      html+=`<button onclick="openNote(${si},'main')">+ Note</button>`;
+    for(const p in s.parts){
+      const a=avg(s.parts[p]);
+      if(a!==null) avgs.push(a);
+      html+=`<div class="subpart"><strong>${p}</strong>
+      <button onclick="openNote(${si},'${p}')">+ Note</button>`;
+      s.parts[p].forEach((n,i)=>html+=
+        `<div class="note">${n.raw}/${n.max} → ${(n.v).toFixed(2)}/20
+        <span onclick="removeNote(${si},'${p}',${i})">🗑</span></div>`);
+      html+='</div>';
     }
-
-    if(subjectAvg!==null){gsum+=subjectAvg;gcount++}
+    let sa=avgs.length?avgs.reduce((a,b)=>a+b)/avgs.length:null;
+    if(sa!==null){gsum+=sa;gcount++}
 
     const card=document.createElement('div');
     card.className='card';
-    card.innerHTML=`<div class="subject-header"><strong>${s.name}</strong></div>${html}
-    ${subjectAvg!==null?`<strong>Moyenne : ${subjectAvg.toFixed(2)}</strong>`:''}`;
+    card.innerHTML=`<div class="subject-header">
+      <strong>${s.name}</strong>
+      <div>
+        <button onclick="addSubpart(${si})">➕</button>
+        <button class="danger" onclick="removeSubject(${si})">🗑</button>
+      </div>
+    </div>${html}${sa!==null?`<strong>Moyenne : ${sa.toFixed(2)}</strong>`:''}`;
     subjects.appendChild(card);
   });
 
@@ -249,43 +138,29 @@ function render(){
   save();
 }
 
-function openNote(si,part){current={si,part};noteDialog.showModal()}
+function openNote(si,part){
+  current={si,part};
+  noteDialog.showModal();
+}
+
 function confirmNote(){
-  const v=+noteValue.value;
-  const c=+noteCoef.value||1;
-  if(isNaN(v))return;
-  data.subjects[current.si].parts[current.part].push({v,c});
-  noteValue.value='';noteCoef.value='';
-  noteDialog.close();render();
-}
-function removeNote(si,part,i){data.subjects[si].parts[part].splice(i,1);render()}
-
-function exportData(){
-  const b=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(b);
-  a.download='moyennes.json';
-  a.click();
-}
-
-function importData(){
-  const i=document.createElement('input');
-  i.type='file';
-  i.onchange=e=>{
-    const r=new FileReader();
-    r.onload=()=>{data=JSON.parse(r.result);render()};
-    r.readAsText(e.target.files[0]);
-  };
-  i.click();
-}
-
-if(data){
-  homeCard.style.display='none';
-  appContent.style.display='block';
+  const raw=+noteValue.value;
+  const max=+noteMax.value;
+  const coef=+noteCoef.value||1;
+  if(!raw||!max) return;
+  const v=(raw/max)*20;
+  data.subjects[current.si].parts[current.part].push({raw,max,v,c:coef});
+  noteDialog.close();
+  noteValue.value=noteMax.value=noteCoef.value='';
   render();
-}else{
-  homeCard.style.display='block';
 }
+
+function removeNote(si,part,i){
+  data.subjects[si].parts[part].splice(i,1);
+  render();
+}
+
+render();
 </script>
 
 </body>
